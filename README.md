@@ -23,6 +23,8 @@ Se implementaron dos etapas, como evolución de diseño:
 
 ## Arquitectura
 
+![Arquitectura del sistema](arquitectura.png)
+
 El flujo es: el usuario consulta → el **agente** decide si necesita el
 catálogo → si es así, el módulo de **recuperación** (básico o semántico)
 busca los libros relevantes → el módulo de **generación** (LLM) redacta
@@ -32,6 +34,7 @@ la respuesta final, usando solo el catálogo real como fuente de verdad.
 
 ```
 ├── README.md
+├── arquitectura.png
 ├── Copia_de_1_basic_rag.ipynb          # RAG básico + agente clasificador
 ├── Notebook_Embeddings.ipynb           # RAG semántico (embeddings + FAISS)
 └── Informe_Tecnico_EP1_Biblioteca_Rayen.docx   # Informe técnico de la evaluación

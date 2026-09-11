@@ -23,7 +23,7 @@ Se implementaron dos etapas, como evolución de diseño:
 
 ## Arquitectura
 
-![Arquitectura del sistema](arquitectura.png)
+![Arquitectura del sistema](Evaluacion%20parcial%201/arquitectura.png)
 
 El flujo es: el usuario consulta → el **agente** decide si necesita el
 catálogo → si es así, el módulo de **recuperación** (básico o semántico)
@@ -34,10 +34,11 @@ la respuesta final, usando solo el catálogo real como fuente de verdad.
 
 ```
 ├── README.md
-├── arquitectura.png
-├── Copia_de_1_basic_rag.ipynb          # RAG básico + agente clasificador
-├── Notebook_Embeddings.ipynb           # RAG semántico (embeddings + FAISS)
-└── Informe_Tecnico_EP1_Biblioteca_Rayen.docx   # Informe técnico de la evaluación
+└── Evaluacion parcial 1/
+    ├── arquitectura.png
+    ├── Copia_de_1_basic_rag.ipynb          # RAG básico + agente clasificador
+    ├── Notebook_Embeddings.ipynb           # RAG semántico (embeddings + FAISS)
+    └── Informe_Tecnico_EP1_Biblioteca_Rayen.docx   # Informe técnico de la evaluación
 ```
 
 ## Requisitos
@@ -77,15 +78,15 @@ la respuesta final, usando solo el catálogo real como fuente de verdad.
    ```
 3. Corre los notebooks con Jupyter:
    ```bash
-   jupyter notebook .
+   jupyter notebook "Evaluacion parcial 1"
    ```
 
 ## Notebooks
 
 | Notebook | Contenido |
 |---|---|
-| `Copia_de_1_basic_rag.ipynb` | Catálogo ficticio, recuperación por palabras clave, agente clasificador, pruebas con 5+ consultas |
-| `Notebook_Embeddings.ipynb` | Recuperación semántica con embeddings (Mistral) + FAISS, comparación directa contra la etapa básica |
+| `Evaluacion parcial 1/Copia_de_1_basic_rag.ipynb` | Catálogo ficticio, recuperación por palabras clave, agente clasificador, pruebas con 5+ consultas |
+| `Evaluacion parcial 1/Notebook_Embeddings.ipynb` | Recuperación semántica con embeddings (Mistral) + FAISS, comparación directa contra la etapa básica |
 
 ## Ejemplo de uso
 

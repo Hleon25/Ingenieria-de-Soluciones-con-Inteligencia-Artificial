@@ -100,8 +100,8 @@ print(respuesta)
 
 ## Autores
 
-- [Nombre integrante 1]
-- [Nombre integrante 2]
+- Humberto Leon
+- Amaro Montero
 
 ## Créditos
 

@@ -7,6 +7,13 @@ Sistema de recomendación de libros basado en LLM y arquitectura RAG
 ficticio: una biblioteca municipal cuyo catálogo actual solo permite
 búsqueda por coincidencia exacta de palabras.
 
+> **Evaluación Parcial N°2 — Agente funcional:** la continuación del proyecto
+> (agente LangChain con herramientas de consulta, escritura y razonamiento,
+> memoria de corto y largo plazo, planificación adaptativa e interfaz Streamlit)
+> está en [`Evaluacion parcial 2/`](Evaluacion%20parcial%202/). Su README
+> contiene la arquitectura, los diagramas y las instrucciones de ejecución.
+> Lo que sigue en este documento corresponde a la Evaluación Parcial N°1.
+
 ## Descripción del proyecto
 
 El sistema responde preguntas de usuarios sobre un catálogo de libros,
@@ -34,11 +41,17 @@ la respuesta final, usando solo el catálogo real como fuente de verdad.
 
 ```
 ├── README.md
-└── Evaluacion parcial 1/
-    ├── arquitectura.png
-    ├── Copia_de_1_basic_rag.ipynb          # RAG básico + agente clasificador
-    ├── Notebook_Embeddings.ipynb           # RAG semántico (embeddings + FAISS)
-    └── Informe_Tecnico_EP1_Biblioteca_Rayen.docx   # Informe técnico de la evaluación
+├── Evaluacion parcial 1/
+│   ├── arquitectura.png
+│   ├── Copia_de_1_basic_rag.ipynb          # RAG básico + agente clasificador
+│   ├── Notebook_Embeddings.ipynb           # RAG semántico (embeddings + FAISS)
+│   └── Informe_Tecnico_EP1_Biblioteca_Rayen.docx   # Informe técnico de la evaluación
+└── Evaluacion parcial 2/                   # Agente funcional (ver su README)
+    ├── app.py                              # Interfaz Streamlit
+    ├── rayen/                              # Código del agente
+    ├── scripts/                            # Base de datos y escenarios de prueba
+    ├── tests/                              # Pruebas automáticas
+    └── docs/                               # Diagramas y evidencias
 ```
 
 ## Requisitos

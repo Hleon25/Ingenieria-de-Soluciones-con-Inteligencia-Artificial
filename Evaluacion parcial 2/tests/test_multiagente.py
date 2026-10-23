@@ -99,3 +99,10 @@ def test_modo_unico_sigue_funcionando():
     agente = ag.crear_agente(llm=modelo, modo="unico")
     eventos = list(ag.ejecutar_turno(agente, "u1", "Hola"))
     assert eventos[-1]["tipo"] == "respuesta" and not any(e["tipo"] == "delegacion" for e in eventos)
+
+
+def test_memoria_rechaza_socio_inexistente():
+    """Regresión: el Manager llegó a pasar 'socio_actual' como número y se guardó el recuerdo bajo esa clave."""
+    from rayen import memoria
+    r = memoria.guardar("socio_actual", "Le gusta la ciencia ficción")
+    assert r["ok"] is False and memoria.listar("socio_actual") == []

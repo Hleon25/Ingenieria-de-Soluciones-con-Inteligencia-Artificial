@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from . import catalogo, config
+from . import catalogo, config, db
 from .indice_vectorial import IndiceVectorial
 
 _indice: IndiceVectorial | None = None
@@ -32,6 +32,8 @@ def guardar(numero_socio: str, nota: str) -> dict:
     nota = " ".join(nota.split())
     if not nota:
         return {"ok": False, "mensaje": "La nota está vacía."}
+    if not db.obtener_socio(numero_socio):
+        return {"ok": False, "mensaje": f"No existe un socio con el número {numero_socio}; no se guardó el recuerdo."}
     ya = [r for r in listar(numero_socio) if r["nota"].lower() == nota.lower()]
     if ya:
         return {"ok": True, "mensaje": "Ese recuerdo ya estaba guardado."}

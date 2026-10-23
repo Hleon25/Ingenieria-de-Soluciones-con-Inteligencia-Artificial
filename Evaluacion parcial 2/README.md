@@ -225,15 +225,7 @@ python scripts/init_db.py --reset   # crea la base de datos con los datos fictic
 streamlit run app.py                # abre la interfaz en el navegador
 ```
 
-### Cambiar de proveedor (por ejemplo, a OpenAI)
 
-Solo se editan tres líneas del `.env` (no se toca el código):
-
-```
-LLM_API_KEY="tu_key_de_openai"
-LLM_BASE_URL="https://api.openai.com/v1"
-LLM_MODEL="nombre-del-modelo"
-```
 
 ## 9. Pruebas
 
@@ -285,6 +277,7 @@ Evaluacion parcial 2/
 
 - Humberto Leon
 - Amaro Montero
+- Cristian Rodriguez
 
 ## Referencias
 

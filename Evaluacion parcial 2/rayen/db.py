@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS lista_espera (
 
 def conectar() -> sqlite3.Connection:
     config.data_dir().mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(config.db_path())
+    con = sqlite3.connect(config.db_path(), timeout=20)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     return con

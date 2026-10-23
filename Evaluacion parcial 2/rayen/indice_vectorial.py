@@ -33,7 +33,27 @@ class IndiceVectorial:
         self.indice: faiss.Index | None = None
         self.registros: list[dict] = []   # [{"texto": ..., "meta": {...}}]
         self.firma: str | None = None
+        self.identificador_embeddings = self._id_embeddings()
+        self._requiere_reindexar = False
         self._cargar()
+
+    def _id_embeddings(self) -> str:
+        # El nombre del modelo, la clase y el endpoint identifican el espacio vectorial.
+        # No guardar jamás API keys.
+        modelo = getattr(self.embeddings, "model", "sin-modelo")
+        base = getattr(self.embeddings, "openai_api_base", None)
+        return f"{type(self.embeddings).__module__}.{type(self.embeddings).__qualname__}|{base or 'predeterminado'}|{modelo}"
+
+    def _asegurar_compatibilidad(self) -> None:
+        if not self._requiere_reindexar:
+            return
+        originales = list(self.registros)
+        self.indice, self.registros, self.firma = None, [], None
+        self._requiere_reindexar = False
+        if originales:
+            self.agregar([r["texto"] for r in originales], [r["meta"] for r in originales])
+        else:
+            self.guardar()
 
     # -- persistencia -------------------------------------------------------
     def _cargar(self) -> None:
@@ -42,13 +62,15 @@ class IndiceVectorial:
             self.indice = faiss.read_index(str(archivo_idx))
             datos = json.loads(archivo_datos.read_text(encoding="utf-8"))
             self.registros, self.firma = datos["registros"], datos.get("firma")
+            self._requiere_reindexar = datos.get("modelo_embeddings") != self.identificador_embeddings
 
     def guardar(self) -> None:
         self.carpeta.mkdir(parents=True, exist_ok=True)
         if self.indice is not None:
             faiss.write_index(self.indice, str(self.carpeta / "indice.faiss"))
         (self.carpeta / "datos.json").write_text(
-            json.dumps({"firma": self.firma, "registros": self.registros}, ensure_ascii=False, indent=1),
+            json.dumps({"firma": self.firma, "registros": self.registros,
+                        "modelo_embeddings": self.identificador_embeddings}, ensure_ascii=False, indent=1),
             encoding="utf-8")
 
     # -- operaciones --------------------------------------------------------
@@ -58,6 +80,7 @@ class IndiceVectorial:
     def agregar(self, textos: list[str], metadatos: list[dict] | None = None, guardar: bool = True) -> None:
         if not textos:
             return
+        self._asegurar_compatibilidad()
         metadatos = metadatos or [{} for _ in textos]
         vectores = _normalizar(self.embeddings.embed_documents(textos))
         if self.indice is None:
@@ -69,6 +92,7 @@ class IndiceVectorial:
 
     def buscar(self, consulta: str, k: int = 3, filtro: dict | None = None) -> list[dict]:
         """Devuelve los k textos más parecidos a la consulta (opcionalmente filtrados por metadatos)."""
+        self._asegurar_compatibilidad()
         if self.indice is None or not self.registros:
             return []
         vector = _normalizar([self.embeddings.embed_query(consulta)])
@@ -89,8 +113,10 @@ class IndiceVectorial:
     def reconstruir(self, textos: list[str], metadatos: list[dict]) -> None:
         """Rehace el índice desde cero solo si el contenido cambió (según su firma)."""
         firma = hashlib.sha256(json.dumps([textos, metadatos], ensure_ascii=False).encode()).hexdigest()
-        if firma == self.firma and len(self.registros) == len(textos):
+        if (not self._requiere_reindexar and firma == self.firma
+                and len(self.registros) == len(textos)):
             return
         self.indice, self.registros, self.firma = None, [], firma
+        self._requiere_reindexar = False
         self.agregar(textos, metadatos, guardar=False)
         self.guardar()

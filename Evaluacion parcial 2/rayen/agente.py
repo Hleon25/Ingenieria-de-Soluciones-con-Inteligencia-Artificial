@@ -27,7 +27,7 @@ from langchain.agents.middleware import AgentMiddleware, SummarizationMiddleware
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import config, db, memoria
+from . import autorizaciones, config, db, memoria, operaciones
 from .herramientas import TODAS
 
 PROMPT_SISTEMA = """Eres "Rayen", el bibliotecario virtual de la Biblioteca Pública Municipal Rayen (Chile).
@@ -47,8 +47,15 @@ PLANIFICACIÓN
 REGLAS DE DECISIÓN
 - Préstamo: evaluar_elegibilidad -> consultar_disponibilidad -> registrar_prestamo -> enviar_correo de confirmación.
 - Socio no elegible: no registres nada; explica los motivos y envía un correo de aviso.
-- Sin ejemplares: inscribe al socio con agregar_lista_espera, busca con buscar_catalogo una alternativa
-  similar CON ejemplares disponibles y ofrécela; envía correo confirmando la espera.
+- Sin ejemplares: si el socio pidió inscribirse en espera, usa agregar_lista_espera; busca con
+  buscar_catalogo una alternativa CON ejemplares disponibles y OFRÉCELA.
+- Una recomendación NUNCA autoriza un préstamo: NO uses registrar_prestamo para un libro recomendado
+  a menos que el usuario solicite explícitamente ESE libro. Si pregunta qué podría pedir, solo informa.
+- La autorización para una escritura se evalúa POR TURNO: nunca asumas que una intención pasada
+  autoriza una operación nueva. Si el usuario acepta una sugerencia, solicita el título explícito.
+- Antes de confirmar un préstamo, renovación, devolución, espera o correo, DEBES observar un resultado
+  real de la herramienta con ok=true. Si falla o no fue llamada, NO afirmes que se hizo.
+- Si pedían anotar una espera y el agente omitió la escritura, el orquestador la verificará al cierre.
 - Libro inexistente: dilo claramente y sugiere alternativas con buscar_catalogo. Nunca inventes libros.
 - Renovación: registrar_renovacion; si se rechaza, explica el motivo. Confirma por correo si se renovó.
 - Devolución: registrar_devolucion; informa atraso y multa si existen. Si el resultado trae
@@ -89,6 +96,30 @@ def _ultimo_mensaje_humano(mensajes) -> str:
         if isinstance(m, HumanMessage):
             return m.content if isinstance(m.content, str) else str(m.content)
     return ""
+
+
+class ControlEscriturasMiddleware(AgentMiddleware[EstadoRayen]):
+    """Barrera de autorización ANTES de que las herramientas escriban en SQLite."""
+
+    state_schema = EstadoRayen
+
+    def wrap_tool_call(self, request, handler):
+        llamada = request.tool_call
+        if llamada["name"] == "registrar_prestamo":
+            texto = _ultimo_mensaje_humano((request.state or {}).get("messages", []))
+            libro = str(llamada.get("args", {}).get("libro", ""))
+            if not autorizaciones.autoriza_prestamo(texto, libro):
+                return ToolMessage(
+                    content=json.dumps({
+                        "ok": False,
+                        "mensaje": "PRÉSTAMO NO AUTORIZADO: el usuario no pidió expresamente "
+                                   "el préstamo de ese título en el turno actual. "
+                                   "Recomendar no significa prestar. Pregunta si desea ese título."
+                    }, ensure_ascii=False),
+                    name="registrar_prestamo",
+                    tool_call_id=llamada["id"],
+                )
+        return handler(request)
 
 
 class MemoriaSocioMiddleware(AgentMiddleware[EstadoRayen]):
@@ -135,6 +166,7 @@ def crear_agente(llm=None, checkpointer=None):
         tools=TODAS,
         system_prompt=construir_prompt(),
         middleware=[
+            ControlEscriturasMiddleware(),
             MemoriaSocioMiddleware(),
             SummarizationMiddleware(model=llm, trigger=("tokens", 4000), keep=("messages", 10)),
         ],
@@ -155,29 +187,108 @@ def _limpiar(texto: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", texto).strip()
 
 
-def ejecutar_turno(agente, thread_id: str, mensaje: str) -> Iterator[dict]:
-    """Ejecuta un turno y va entregando lo que hace el agente, paso a paso.
+def _socio_confirmado(agente, cfg: dict, eventos: list[dict]) -> str | None:
+    """Solo considera socios verificados por herramientas o memoria del hilo."""
+    for ev in reversed(eventos):
+        if ev.get("tipo") == "resultado" and ev.get("nombre") == "consultar_socio":
+            try:
+                datos = json.loads(ev["contenido"])
+            except (ValueError, TypeError):
+                continue
+            if datos.get("ok"):
+                return str(datos["numero"])
+    try:
+        return agente.get_state(cfg).values.get("socio_actual")
+    except (AttributeError, KeyError, TypeError):
+        return None
 
-    Tipos de evento: memoria, plan, herramienta, resultado, resumen, respuesta.
+
+def ejecutar_turno(agente, thread_id: str, mensaje: str) -> Iterator[dict]:
+    """Ejecuta el agente, controla escrituras y verifica esperas solicitadas.
+
+    Incluye un supervisor determinista: si se solicitó explícitamente entrar en
+    lista de espera, pero el LLM omitió hacerlo, realiza la inscripción validada
+    y registra la operación en la traza. No inventa éxitos de herramientas.
     """
     cfg = {"configurable": {"thread_id": thread_id}, "recursion_limit": 40}
+    eventos: list[dict] = []
+    respuesta = ""
     for actualizacion in agente.stream({"messages": [HumanMessage(mensaje)]}, cfg, stream_mode="updates"):
         for nodo, cambios in actualizacion.items():
             if not cambios:
                 continue
             if "recuerdos" in cambios:
-                yield {"tipo": "memoria", "socio": cambios.get("socio_actual"), "recuerdos": cambios["recuerdos"]}
+                ev = {"tipo": "memoria", "socio": cambios.get("socio_actual"), "recuerdos": cambios["recuerdos"]}
+                eventos.append(ev)
+                yield ev
             if "Summarization" in nodo and cambios.get("messages"):
-                yield {"tipo": "resumen"}
+                ev = {"tipo": "resumen"}
+                eventos.append(ev)
+                yield ev
                 continue
             for m in cambios.get("messages", []) or []:
                 if isinstance(m, AIMessage):
                     for llamada in m.tool_calls:
                         if llamada["name"] == "planificar_tareas":
-                            yield {"tipo": "plan", "pasos": llamada["args"].get("pasos", [])}
+                            ev = {"tipo": "plan", "pasos": llamada["args"].get("pasos", [])}
                         else:
-                            yield {"tipo": "herramienta", "nombre": llamada["name"], "args": llamada["args"]}
+                            ev = {"tipo": "herramienta", "nombre": llamada["name"], "args": llamada["args"]}
+                        eventos.append(ev)
+                        yield ev
                     if not m.tool_calls and _texto(m.content).strip():
-                        yield {"tipo": "respuesta", "texto": _limpiar(_texto(m.content))}
+                        respuesta = _limpiar(_texto(m.content))
                 elif isinstance(m, ToolMessage) and m.name != "planificar_tareas":
-                    yield {"tipo": "resultado", "nombre": m.name, "contenido": m.content}
+                    ev = {"tipo": "resultado", "nombre": m.name, "contenido": m.content}
+                    eventos.append(ev)
+                    yield ev
+
+    # Verificación de persistencia de lista de espera pedida *en este turno*.
+    # Se realiza aun cuando el modelo diga que todo salió bien: SQLite manda.
+    ficha = autorizaciones.solicitud_alta_espera(mensaje)
+    if ficha and operaciones.disponibilidad(ficha["id"]).get("disponibles") == 0:
+        socio = _socio_confirmado(agente, cfg, eventos)
+        if socio:
+            inscritos = db.lista_espera_de(ficha["id"], estados=("esperando", "notificado"))
+            inscrito = any(e["socio_numero"] == socio for e in inscritos)
+            if not inscrito:
+                ev = {"tipo": "herramienta", "nombre": "agregar_lista_espera",
+                      "args": {"numero_socio": socio, "libro": ficha["titulo"]}}
+                eventos.append(ev)
+                yield ev
+                resultado = operaciones.agregar_lista_espera(socio, ficha["titulo"])
+                ev = {"tipo": "resultado", "nombre": "agregar_lista_espera",
+                      "contenido": json.dumps(resultado, ensure_ascii=False)}
+                eventos.append(ev)
+                yield ev
+                if resultado.get("ok"):
+                    respuesta += (f"\n\n✅ Verificado en base de datos: estás en la lista de espera de "
+                                  f"'{ficha['titulo']}' (posición {resultado['posicion']}).")
+                else:
+                    # Si el modelo había afirmado éxito sin ejecutarlo, se reemplaza
+                    # esa parte por el resultado verificable para evitar confusión.
+                    respuesta = (f"⚠️ No se pudo confirmar tu inscripción en la lista de espera "
+                                 f"de '{ficha['titulo']}': {resultado['mensaje']}\n\n"
+                                 "Puedes solicitar una recomendación sin registrar préstamos adicionales.")
+        else:
+            respuesta += "\n\n⚠️ No se pudo verificar la inscripción: necesito confirmar tu número de socio."
+
+    # La escritura debe aparecer como resultado exitoso, no solo como promesa del LLM.
+    prestamos_ok = []
+    for ev in eventos:
+        if ev.get("tipo") == "resultado" and ev.get("nombre") == "registrar_prestamo":
+            try:
+                r = json.loads(ev["contenido"])
+                if r.get("ok"):
+                    prestamos_ok.append(r.get("titulo"))
+            except (ValueError, TypeError, AttributeError):
+                pass
+    # No falsear una confirmación en el turno actual si la herramienta fue bloqueada.
+    if re.search(r"\b(?:te he prestado|te preste|he registrado el prestamo|prestamo registrado)\b",
+                 autorizaciones.normalizar(respuesta)) and not prestamos_ok:
+        espera = ""
+        if "✅ Verificado" in respuesta:
+            espera = "\n\n✅ Verificado" + respuesta.split("✅ Verificado", 1)[1]
+        respuesta = ("⚠️ No se registró un préstamo nuevo en esta solicitud. "
+                     "Si deseas uno de los libros recomendados, pídelo expresamente por su título."
+                     + espera)
+    yield {"tipo": "respuesta", "texto": respuesta or "No se obtuvo una respuesta; revisa el historial de herramientas."}

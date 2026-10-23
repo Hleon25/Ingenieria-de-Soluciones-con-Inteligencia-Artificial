@@ -84,3 +84,33 @@ def test_memoria_largo_plazo_sobrevive_nueva_conversacion():
     recuerdos = memoria.recordar("1001", "recomiéndame algo de inteligencia artificial")
     assert recuerdos and "inteligencia artificial" in recuerdos[0]["nota"]
     assert memoria.recordar("1002", "inteligencia artificial") == []  # aislada por socio
+
+
+def test_regresion_no_prestar_libro_solo_recomendado():
+    """El modelo intenta registrar una recomendación, middleware bloquea la escritura."""
+    from rayen import db
+    modelo = ModeloGuionado(guion=[
+        AIMessage("", tool_calls=[llamada("registrar_prestamo", 101,
+                                           numero_socio="1001", libro="Manual del Miedo")]),
+        AIMessage("Te recomiendo Manual del Miedo, no he registrado un préstamo."),
+    ])
+    agente = ag.crear_agente(llm=modelo)
+    eventos = list(ag.ejecutar_turno(agente, "regresion-sin-autorizacion",
+        "Soy 1001. Si no hay Eco, recomiéndame un libro similar que pueda pedir prestado."))
+    assert not any(p["titulo"] == "Manual del Miedo" for p in db.prestamos_activos("1001"))
+    rechazados = [e for e in eventos if e.get("tipo") == "resultado" and e.get("nombre") == "registrar_prestamo"]
+    assert rechazados and "NO AUTORIZADO" in rechazados[0]["contenido"]
+
+
+def test_regresion_supervisor_inscribe_espera_omitida():
+    """Aunque el modelo diga que inscribió, la base de datos debe confirmarlo."""
+    from rayen import db
+    modelo = ModeloGuionado(guion=[
+        AIMessage("", tool_calls=[llamada("consultar_socio", 111, numero_socio="1001")]),
+        AIMessage("Te inscribí en lista de espera."),
+    ])
+    agente = ag.crear_agente(llm=modelo)
+    eventos = list(ag.ejecutar_turno(agente, "regresion-espera",
+        "Soy socia 1001. Si no está disponible El Eco del Silencio, agrégame a la lista de espera."))
+    assert any(e["socio_numero"] == "1001" for e in db.lista_espera_de(1, estados=("esperando",)))
+    assert any(e.get("tipo") == "resultado" and e.get("nombre") == "agregar_lista_espera" for e in eventos)

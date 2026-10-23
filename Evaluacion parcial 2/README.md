@@ -15,6 +15,30 @@ las herramientas usadas, la memoria recuperada, los correos y la base de datos.*
 
 ---
 
+## Inicio rápido con OpenAI (revisión de integración)
+
+1. Instalar Python 3.11+ y dependencias: `python -m pip install -r requirements.txt`.
+2. Copiar `.env.example` a `.env` y asignar `OPENAI_API_KEY` **en local**. No compartirla ni subirla a Git.
+3. Con `LLM_PROVIDER=openai` y `EMB_PROVIDER=openai`, el sistema usa `gpt-4.1-mini`
+   para decisiones y `text-embedding-3-small` para catálogo y recuerdos.
+4. Ejecutar `python scripts/init_db.py --reset` y `python -m streamlit run app.py`.
+5. Validar conexión: `python scripts/verificar_openai.py` (hace dos solicitudes API).
+6. Probar un préstamo, una lista de espera y recuperación de gustos en una nueva conversación.
+
+**Proveedor alternativo:** Groq + Mistral siguen disponibles; cambiar `LLM_PROVIDER`,
+`EMB_PROVIDER`, modelos y las API keys correspondientes en `.env`. El servicio de
+OpenAI API se factura por separado de ChatGPT. El índice FAISS se reconstituye
+al detectar un cambio de embeddings (requiere conexión al proveedor elegido).
+
+**Diagnóstico de estabilidad:** timeouts y reintentos limitados son configurables.
+No reenvíes automáticamente una solicitud que ya ejecutó herramientas de escritura,
+para evitar operaciones duplicadas. Las trazas y excepciones quedan en la terminal,
+y la UI muestra errores sin exponer respuestas del proveedor ni credenciales.
+
+**Limitación de demostración:** la memoria conversacional del checkpointer es
+volátil al reiniciar el servidor; la memoria vectorial FAISS sí persiste en disco.
+Los correos son simulados y el número de socio NO autentica una identidad real.
+
 ## 1. Requerimiento organizacional
 
 La biblioteca (≈400 visitas semanales, 3 bibliotecarios) atiende en el mesón
@@ -43,7 +67,7 @@ flowchart LR
         direction TB
         MW1[MemoriaSocioMiddleware<br/>recupera recuerdos del socio]
         MW2[SummarizationMiddleware<br/>resume la conversación larga]
-        LLM{{LLM · Groq gpt-oss-120b<br/>ciclo ReAct}}
+        LLM{{LLM · OpenAI o Groq<br/>ciclo ReAct}}
         CK[(Checkpointer<br/>memoria corto plazo)]
         MW1 --> MW2 --> LLM
         LLM <--> CK
@@ -65,7 +89,7 @@ flowchart LR
     TE --> FM[(FAISS memoria<br/>largo plazo)]
     TR --> RG[reglas.py]
     MW1 --> FM
-    FC & FM -.embeddings.-> EM[Mistral embed]
+    FC & FM -.embeddings.-> EM[OpenAI o Mistral]
 ```
 
 *Los tres diagramas de esta sección también están como imagen PNG en [`docs/diagramas/`](docs/diagramas/) para usarlos en el informe y la presentación.*
@@ -134,8 +158,8 @@ flowchart TD
 | Componente | Elección | Por qué (alineación con el flujo) |
 |---|---|---|
 | Framework de agente | **LangChain 1.x** (`create_agent`, construido sobre **LangGraph**) | Estándar de la industria para agentes con herramientas; middleware para memoria y resumen; el grafo de LangGraph permite agregar nodos o herramientas sin reescribir el resto (**escalabilidad**). |
-| LLM | **Groq `openai/gpt-oss-120b`** | Gratuito (restricción de presupuesto municipal), rápido y con buen uso de herramientas. Se usa por la API compatible con OpenAI: cambiar a OpenAI u otro proveedor es editar el `.env` (**compatibilidad**). |
-| Embeddings | **Mistral `mistral-embed`** | Ya validado en la EP1; plan gratuito; buen desempeño en español. |
+| LLM | **OpenAI `gpt-4.1-mini`** o **Groq `openai/gpt-oss-120b`** | LLM configurable vía `.env`: OpenAI para la demostración, Groq como alternativa. Las llamadas están limitadas por timeout y reintentos. |
+| Embeddings | **OpenAI `text-embedding-3-small`** o **Mistral `mistral-embed`** | Embeddings configurables. FAISS reconstruye sus vectores si cambia el modelo para evitar dimensiones incompatibles. |
 | Índice vectorial | **FAISS** (`faiss-cpu`) directo | Búsqueda por similitud local y sin servidor. Se usa directamente porque `langchain-community` (que lo envolvía) está en proceso de retiro. |
 | Datos operacionales | **SQLite** | Transacciones reales (préstamos, esperas) sin instalar un servidor; un solo archivo fácil de inspeccionar en la demo. |
 | Memoria corto plazo | **Checkpointer de LangGraph** + **SummarizationMiddleware** | Mantiene el hilo de la conversación y lo resume al superar ~4.000 tokens (cuida el límite del plan gratuito). |
@@ -207,8 +231,9 @@ Las fechas se calculan respecto de "hoy", por lo que los escenarios funcionan cu
 
 ## 8. Instalación y ejecución
 
-Requisitos: Python 3.11+ (probado con 3.13), una key gratuita de
-[Groq](https://console.groq.com/keys) y una de [Mistral](https://console.mistral.ai/api-keys).
+Requisitos: Python 3.11+ y una clave API de [OpenAI](https://platform.openai.com/api-keys)
+(con facturación API habilitada), o claves alternativas de [Groq](https://console.groq.com/keys)
+y [Mistral](https://console.mistral.ai/api-keys).
 
 ```bash
 cd "Evaluacion parcial 2"
@@ -227,13 +252,19 @@ streamlit run app.py                # abre la interfaz en el navegador
 
 ### Cambiar de proveedor (por ejemplo, a OpenAI)
 
-Solo se editan tres líneas del `.env` (no se toca el código):
+Para usar OpenAI tanto en lenguaje como en embeddings, configurar en `.env`:
 
+```dotenv
+LLM_PROVIDER=openai
+EMB_PROVIDER=openai
+OPENAI_API_KEY=tu_clave_de_api
+LLM_MODEL=gpt-4.1-mini
+EMB_MODEL=text-embedding-3-small
 ```
-LLM_API_KEY="tu_key_de_openai"
-LLM_BASE_URL="https://api.openai.com/v1"
-LLM_MODEL="nombre-del-modelo"
-```
+
+No se debe colocar la clave dentro de `app.py` ni compartirla por chat.
+Si ya existe un `.env` antiguo de Groq/Mistral, quitar los valores viejos de
+`LLM_BASE_URL` y `EMB_BASE_URL` al migrar a OpenAI.
 
 ## 9. Pruebas
 

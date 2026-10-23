@@ -8,13 +8,14 @@ el estado de la base de datos.
 Ejecutar:  streamlit run app.py
 """
 import json
-import os
+import logging
 import uuid
+from html import escape
 
 import streamlit as st
 
 from rayen import agente as ag
-from rayen import config, correo, db, memoria
+from rayen import config, correo, db, memoria, diagnostico
 
 st.set_page_config(page_title="Biblioteca Rayen · Agente", page_icon="📚", layout="wide")
 
@@ -61,8 +62,7 @@ def nuevo_hilo():
     st.session_state.eventos = []
 
 
-faltan_keys = [k for k in ("LLM_API_KEY",) if not os.getenv(k)] + \
-              ([] if (os.getenv("MISTRAL_API_KEY") or os.getenv("EMB_API_KEY")) else ["MISTRAL_API_KEY"])
+faltan_keys = config.credenciales_faltantes()
 if faltan_keys:
     st.error("Faltan variables en el archivo .env: **" + ", ".join(faltan_keys) + "**. "
              "Copia `.env.example` como `.env`, completa tus keys y vuelve a ejecutar `streamlit run app.py`.")
@@ -79,9 +79,9 @@ if "agente" not in st.session_state:
 with st.sidebar:
     st.title("📚 Biblioteca Rayen")
     st.caption("Agente de atención de préstamos · EP2 ISY0101")
-    st.markdown(f"**Modelo:** `{os.getenv('LLM_MODEL', 'openai/gpt-oss-120b')}`  \n"
-                f"**Proveedor:** `{os.getenv('LLM_BASE_URL', 'https://api.groq.com/openai/v1').split('//')[-1].split('/')[0]}`  \n"
-                f"**Embeddings:** `{os.getenv('EMB_MODEL', 'mistral-embed')}`  \n"
+    st.markdown(f"**Modelo:** `{config.modelo_llm()}`  \n"
+                f"**Proveedor:** `{config.proveedor_llm()}`  \n"
+                f"**Embeddings:** `{config.modelo_embeddings()}`  \n"
                 f"**Hoy:** {config.hoy():%d-%m-%Y} · **Conversación:** `{st.session_state.thread_id}`")
 
     if st.button("Nueva conversación", use_container_width=True,
@@ -109,17 +109,17 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 def render_evento(e, contenedor):
     if e["tipo"] == "plan":
-        pasos = "".join(f"<li>{p}</li>" for p in e["pasos"])
+        pasos = "".join(f"<li>{escape(str(p))}</li>" for p in e["pasos"])
         contenedor.markdown(f'<div class="paso plan"><span class="etq">Plan</span><ol>{pasos}</ol></div>',
                             unsafe_allow_html=True)
     elif e["tipo"] == "memoria":
-        notas = "<br>".join(f"• {r['nota']}" for r in e["recuerdos"]) or "Sin recuerdos previos."
+        notas = "<br>".join(f"• {escape(str(r['nota']))}" for r in e["recuerdos"]) or "Sin recuerdos previos."
         contenedor.markdown(f'<div class="paso mem"><span class="etq">Memoria largo plazo · socio '
-                            f'{e["socio"]}</span><br>{notas}</div>', unsafe_allow_html=True)
+                            f'{escape(str(e["socio"]))}</span><br>{notas}</div>', unsafe_allow_html=True)
     elif e["tipo"] == "herramienta":
         args = ", ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in e["args"].items())
         contenedor.markdown(f'<div class="paso"><span class="etq">Herramienta · '
-                            f'{FAMILIA.get(e["nombre"], "")}</span><br><code>{e["nombre"]}({args})</code></div>',
+                            f'{escape(FAMILIA.get(e["nombre"], ""))}</span><br><code>{escape(e["nombre"])}({escape(args)})</code></div>',
                             unsafe_allow_html=True)
     elif e["tipo"] == "resultado":
         try:
@@ -141,7 +141,7 @@ def render_evento(e, contenedor):
         else:
             resumen = "ver detalle"
         contenedor.markdown(f'<div class="paso {"ok" if ok else "err"}"><span class="etq">Resultado · '
-                            f'{e["nombre"]}</span><br>{resumen}</div>', unsafe_allow_html=True)
+                            f'{escape(e["nombre"])}</span><br>{escape(str(resumen))}</div>', unsafe_allow_html=True)
         with contenedor.expander("Detalle", expanded=False):
             st.json(datos)
     elif e["tipo"] == "resumen":
@@ -194,7 +194,17 @@ if mensaje:
                 estado.update(label="Listo", state="complete")
             except Exception as exc:  # errores de red, límites de tasa, keys inválidas
                 estado.update(label="Error", state="error")
-                respuesta = f"⚠️ Ocurrió un error al contactar al modelo: `{type(exc).__name__}: {exc}`"
+                logging.exception("Error durante turno del agente")
+                clase = type(exc).__name__.lower()
+                if "ratelimit" in clase or "429" in str(exc):
+                    detalle = "Se alcanzó el límite del proveedor. Intenta de nuevo más tarde o cambia de modelo."
+                elif "authentication" in clase or "401" in str(exc):
+                    detalle = "La clave API no fue aceptada. Revisa tu .env y tu cuenta de API."
+                elif "timeout" in clase or "connection" in clase:
+                    detalle = "El proveedor no respondió a tiempo. Verifica la conexión y el modelo configurado."
+                else:
+                    detalle = "No se pudo completar este turno. Revisa los registros de la terminal."
+                respuesta = f"⚠️ {detalle}\n\n{diagnostico.resumir_fallo(st.session_state.eventos)}"
     st.session_state.chat.append(("assistant", respuesta or "(sin respuesta)"))
     st.rerun()
 
@@ -216,7 +226,7 @@ with tab_mem:
                 f"`{socio or '—'}`")
     st.markdown("**Largo plazo** (persistente, búsqueda semántica):")
     try:
-        filas = memoria.listar(socio) if socio else memoria.listar()
+        filas = memoria.listar(socio) if socio else []
     except Exception:
         filas = []
     if filas:

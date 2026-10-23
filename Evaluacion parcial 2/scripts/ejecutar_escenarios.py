@@ -23,7 +23,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from rayen import agente as ag  # noqa: E402
-from rayen import correo, db, memoria  # noqa: E402
+from rayen import config, correo, db, memoria  # noqa: E402
 
 # (título, qué se espera demostrar, conversación, [mensajes])
 # Misma "conversación" = mismo thread_id = memoria de corto plazo compartida.
@@ -83,7 +83,7 @@ def main():
     agente = ag.crear_agente()
 
     salida = [f"# Evidencia de escenarios — {datetime.now():%d-%m-%Y %H:%M}\n",
-              f"Modelo: `{os.getenv('LLM_MODEL', 'openai/gpt-oss-120b')}`\n"]
+              f"Modelo: `{config.modelo_llm()}`\n"]
     for n, (titulo, objetivo, hilo, mensajes) in enumerate(ESCENARIOS, 1):
         if solo and n != solo:
             continue

@@ -15,6 +15,17 @@ def test_hay_12_herramientas_en_3_familias():
     assert len(h.HERRAMIENTAS_RAZONAMIENTO) == 3
 
 
+def test_solo_operaciones_tiene_herramientas_que_escriben_en_sqlite():
+    """Arquitectura jerárquica: de los 4 grupos por agente, solo Operaciones puede
+    mutar la base de datos de préstamos. Recepción, Elegibilidad y Notificaciones son
+    de solo lectura (o escriben fuera de SQLite, como el correo)."""
+    escritura_sqlite = {"registrar_prestamo", "registrar_renovacion",
+                        "registrar_devolucion", "agregar_lista_espera"}
+    assert {t.name for t in h.HERRAMIENTAS_OPERACIONES} == escritura_sqlite
+    otros_grupos = h.HERRAMIENTAS_RECEPCION + h.HERRAMIENTAS_ELEGIBILIDAD + h.HERRAMIENTAS_NOTIFICACIONES
+    assert escritura_sqlite.isdisjoint({t.name for t in otros_grupos})
+
+
 # ---------------- Consulta ----------------
 def test_buscar_catalogo_semantico():
     res = llamar(h.buscar_catalogo, consulta="libro de terror con cuevas", cantidad=2)

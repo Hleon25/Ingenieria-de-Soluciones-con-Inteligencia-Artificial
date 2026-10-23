@@ -26,6 +26,7 @@ st.markdown("""
          background: rgba(138,109,59,.08); border-radius: 0 6px 6px 0; font-size: .92rem;}
   .paso.plan {border-color: #2e7d6b; background: rgba(46,125,107,.09);}
   .paso.mem  {border-color: #5a5fc4; background: rgba(90,95,196,.09);}
+  .paso.deleg {border-color: #8a3fc4; background: rgba(138,63,196,.09);}
   .paso.ok   {border-color: #3c8d3c;}
   .paso.err  {border-color: #c0392b; background: rgba(192,57,43,.08);}
   .etq {font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; opacity: .75;}
@@ -108,7 +109,15 @@ with st.sidebar:
 # Render de eventos ("cocina abierta")
 # ---------------------------------------------------------------------------
 def render_evento(e, contenedor):
-    if e["tipo"] == "plan":
+    if e["tipo"] == "delegacion":
+        args = ", ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in e["args"].items())
+        contenedor.markdown(f'<div class="paso deleg"><span class="etq">Delegó en · '
+                            f'{escape(e["agente"].capitalize())}</span><br><code>{escape(args)}</code></div>',
+                            unsafe_allow_html=True)
+    elif e["tipo"] == "error":
+        contenedor.markdown(f'<div class="paso err"><span class="etq">Error del proveedor</span><br>'
+                            f'{escape(e["mensaje"])}</div>', unsafe_allow_html=True)
+    elif e["tipo"] == "plan":
         pasos = "".join(f"<li>{escape(str(p))}</li>" for p in e["pasos"])
         contenedor.markdown(f'<div class="paso plan"><span class="etq">Plan</span><ol>{pasos}</ol></div>',
                             unsafe_allow_html=True)
@@ -191,20 +200,16 @@ if mensaje:
                         render_evento(ev, en_vivo)
                         if ev["tipo"] == "herramienta":
                             estado.update(label=f"Usando {ev['nombre']}…")
+                        elif ev["tipo"] == "delegacion":
+                            estado.update(label=f"Delegando en {ev['agente']}…")
                 estado.update(label="Listo", state="complete")
-            except Exception as exc:  # errores de red, límites de tasa, keys inválidas
+            except Exception:  # red de seguridad: fallos de programación inesperados, no de proveedor
+                # Los errores de proveedor (429, auth, timeout) ya los captura y traduce
+                # ejecutar_turno como un evento "error" — este bloque es el último resguardo.
                 estado.update(label="Error", state="error")
-                logging.exception("Error durante turno del agente")
-                clase = type(exc).__name__.lower()
-                if "ratelimit" in clase or "429" in str(exc):
-                    detalle = "Se alcanzó el límite del proveedor. Intenta de nuevo más tarde o cambia de modelo."
-                elif "authentication" in clase or "401" in str(exc):
-                    detalle = "La clave API no fue aceptada. Revisa tu .env y tu cuenta de API."
-                elif "timeout" in clase or "connection" in clase:
-                    detalle = "El proveedor no respondió a tiempo. Verifica la conexión y el modelo configurado."
-                else:
-                    detalle = "No se pudo completar este turno. Revisa los registros de la terminal."
-                respuesta = f"⚠️ {detalle}\n\n{diagnostico.resumir_fallo(st.session_state.eventos)}"
+                logging.exception("Error inesperado durante el turno del agente")
+                respuesta = ("⚠️ No se pudo completar este turno por un error interno inesperado.\n\n"
+                             + diagnostico.resumir_fallo(st.session_state.eventos))
     st.session_state.chat.append(("assistant", respuesta or "(sin respuesta)"))
     st.rerun()
 

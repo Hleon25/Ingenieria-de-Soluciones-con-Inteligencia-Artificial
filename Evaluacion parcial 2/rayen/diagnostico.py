@@ -29,6 +29,22 @@ def escrituras_confirmadas(eventos: list[dict]) -> list[str]:
     return resultados
 
 
+def clasificar_error(exc: Exception) -> str:
+    """Traduce una excepción del proveedor de LLM a un mensaje legible para el socio.
+
+    Evita mostrar el texto crudo de la excepción (puede incluir URLs o tokens).
+    """
+    clase = type(exc).__name__.lower()
+    texto = str(exc)
+    if "ratelimit" in clase or "429" in texto:
+        return "Se alcanzó el límite del proveedor. Intenta de nuevo más tarde o cambia de modelo."
+    if "authentication" in clase or "401" in texto:
+        return "La clave API no fue aceptada. Revisa tu .env y tu cuenta de API."
+    if "timeout" in clase or "connection" in clase:
+        return "El proveedor no respondió a tiempo. Verifica la conexión y el modelo configurado."
+    return "No se pudo completar este turno. Revisa los registros de la terminal."
+
+
 def resumir_fallo(eventos: list[dict]) -> str:
     """Advierte qué acciones tuvieron confirmación y que el resto requiere conciliación."""
     hechos = escrituras_confirmadas(eventos)

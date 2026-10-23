@@ -155,3 +155,17 @@ HERRAMIENTAS_ESCRITURA = [registrar_prestamo, registrar_renovacion, registrar_de
                           agregar_lista_espera, enviar_correo, guardar_memoria]
 HERRAMIENTAS_RAZONAMIENTO = [evaluar_elegibilidad, calcular_fechas, planificar_tareas]
 TODAS = HERRAMIENTAS_CONSULTA + HERRAMIENTAS_ESCRITURA + HERRAMIENTAS_RAZONAMIENTO
+
+
+# ===========================================================================
+# AGRUPACIÓN POR SUB-AGENTE (arquitectura jerárquica)
+#
+# Estas listas no reemplazan las de arriba (las usa test_hay_12_herramientas_en_3_familias);
+# son la agrupación real que usa rayen/agente.py para construir cada sub-agente.
+# `planificar_tareas` y `guardar_memoria` quedan fuera: viven en el supervisor.
+# ===========================================================================
+HERRAMIENTAS_RECEPCION = [buscar_catalogo, consultar_disponibilidad, consultar_socio]
+HERRAMIENTAS_ELEGIBILIDAD = [evaluar_elegibilidad, calcular_fechas]
+HERRAMIENTAS_OPERACIONES = [registrar_prestamo, registrar_renovacion, registrar_devolucion,
+                            agregar_lista_espera]
+HERRAMIENTAS_NOTIFICACIONES = [enviar_correo]

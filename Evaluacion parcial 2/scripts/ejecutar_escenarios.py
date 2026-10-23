@@ -64,8 +64,13 @@ def formatear(ev: dict) -> str:
     if ev["tipo"] == "memoria":
         notas = "; ".join(r["nota"] for r in ev["recuerdos"]) or "sin recuerdos previos"
         return f"**Memoria recuperada (socio {ev['socio']}):** {notas}"
+    if ev["tipo"] == "delegacion":
+        return f"**Manager → agente de {ev['agente']}:** {ev['tarea']}"
+    if ev["tipo"] == "informe":
+        return f"**Informe de {ev['agente']}:** {ev['texto']}"
     if ev["tipo"] == "herramienta":
-        return f"- `{ev['nombre']}({json.dumps(ev['args'], ensure_ascii=False)})`"
+        quien = f" [{ev['agente']}]" if ev.get("agente") else ""
+        return f"- `{ev['nombre']}({json.dumps(ev['args'], ensure_ascii=False)})`{quien}"
     if ev["tipo"] == "resultado":
         return f"  - ↳ `{ev['contenido'][:400]}`"
     if ev["tipo"] == "resumen":

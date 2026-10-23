@@ -76,6 +76,9 @@ class EstadoRayen(AgentState):
     socio_actual: NotRequired[str]
     recuerdos: NotRequired[list]
     consulta_recuerdos: NotRequired[str]
+    # Mensaje real del socio en este turno. Los trabajadores del modo jerárquico reciben una orden
+    # redactada por el Manager; la autorización de escrituras se evalúa contra este texto, no contra esa orden.
+    mensaje_usuario: NotRequired[str]
 
 
 def _socio_identificado(mensajes) -> str | None:
@@ -106,7 +109,8 @@ class ControlEscriturasMiddleware(AgentMiddleware[EstadoRayen]):
     def wrap_tool_call(self, request, handler):
         llamada = request.tool_call
         if llamada["name"] == "registrar_prestamo":
-            texto = _ultimo_mensaje_humano((request.state or {}).get("messages", []))
+            estado = request.state or {}
+            texto = estado.get("mensaje_usuario") or _ultimo_mensaje_humano(estado.get("messages", []))
             libro = str(llamada.get("args", {}).get("libro", ""))
             if not autorizaciones.autoriza_prestamo(texto, libro):
                 return ToolMessage(
@@ -127,6 +131,10 @@ class MemoriaSocioMiddleware(AgentMiddleware[EstadoRayen]):
 
     state_schema = EstadoRayen
 
+    def __init__(self, plantilla: str | None = None):
+        super().__init__()
+        self.plantilla = plantilla
+
     def before_model(self, state, runtime):
         mensajes = state["messages"]
         socio = _socio_identificado(mensajes) or state.get("socio_actual")
@@ -142,10 +150,11 @@ class MemoriaSocioMiddleware(AgentMiddleware[EstadoRayen]):
     def wrap_model_call(self, request, handler):
         estado = request.state or {}
         return handler(request.override(system_prompt=construir_prompt(
-            estado.get("socio_actual"), estado.get("recuerdos") or [])))
+            estado.get("socio_actual"), estado.get("recuerdos") or [], self.plantilla)))
 
 
-def construir_prompt(socio_actual: str | None = None, recuerdos: list | None = None) -> str:
+def construir_prompt(socio_actual: str | None = None, recuerdos: list | None = None,
+                     plantilla: str | None = None) -> str:
     contexto = ""
     if socio_actual:
         socio = db.obtener_socio(socio_actual)
@@ -156,11 +165,22 @@ def construir_prompt(socio_actual: str | None = None, recuerdos: list | None = N
                 f"- {r['nota']} ({r['fecha']})" for r in recuerdos)
         else:
             contexto += "\n(Sin recuerdos previos de este socio.)"
-    return PROMPT_SISTEMA.format(hoy=config.hoy().strftime("%d-%m-%Y"), contexto_socio=contexto)
+    return (plantilla or PROMPT_SISTEMA).format(hoy=config.hoy().strftime("%d-%m-%Y"), contexto_socio=contexto)
 
 
-def crear_agente(llm=None, checkpointer=None):
+def crear_agente(llm=None, checkpointer=None, modo: str | None = None):
+    """`modo`: "jerarquico" (Manager + 3 trabajadores, por defecto) o "unico" (un solo agente).
+
+    Se puede fijar con la variable RAYEN_MODO_AGENTE. El modo único se conserva como
+    línea base para comparar contra la orquestación jerárquica.
+    """
     llm = llm or config.get_llm()
+    modo = (modo or config.MODO_AGENTE).strip().lower()
+    if modo == "jerarquico":
+        from .multiagente import crear_agente_jerarquico
+        return crear_agente_jerarquico(llm, checkpointer)
+    if modo != "unico":
+        raise ValueError(f"Modo de agente no admitido: {modo!r} (usa 'jerarquico' o 'unico').")
     return create_agent(
         model=llm,
         tools=TODAS,
@@ -181,6 +201,11 @@ def _texto(contenido) -> str:
     if isinstance(contenido, str):
         return contenido
     return "".join(p.get("text", "") for p in contenido if isinstance(p, dict))
+
+
+def _agente_de(herramienta: str) -> str:
+    from .multiagente import AGENTE_DE_HERRAMIENTA
+    return AGENTE_DE_HERRAMIENTA.get(herramienta, "")
 
 
 def _limpiar(texto: str) -> str:
@@ -213,9 +238,26 @@ def ejecutar_turno(agente, thread_id: str, mensaje: str) -> Iterator[dict]:
     cfg = {"configurable": {"thread_id": thread_id}, "recursion_limit": 40}
     eventos: list[dict] = []
     respuesta = ""
-    for actualizacion in agente.stream({"messages": [HumanMessage(mensaje)]}, cfg, stream_mode="updates"):
+    # subgraphs=True: en el modo jerárquico los trabajadores corren como subgrafos del Manager;
+    # `ns` viene vacío para el agente principal y con valores para un trabajador.
+    for ns, actualizacion in agente.stream({"messages": [HumanMessage(mensaje)]}, cfg,
+                                           stream_mode="updates", subgraphs=True):
         for nodo, cambios in actualizacion.items():
             if not cambios:
+                continue
+            if ns:  # paso interno de un trabajador: se etiqueta con su agente; su texto no es la respuesta final
+                for m in cambios.get("messages", []) or []:
+                    if isinstance(m, AIMessage):
+                        for llamada in m.tool_calls:
+                            ev = {"tipo": "herramienta", "nombre": llamada["name"], "args": llamada["args"],
+                                  "agente": _agente_de(llamada["name"])}
+                            eventos.append(ev)
+                            yield ev
+                    elif isinstance(m, ToolMessage):
+                        ev = {"tipo": "resultado", "nombre": m.name, "contenido": m.content,
+                              "agente": _agente_de(m.name)}
+                        eventos.append(ev)
+                        yield ev
                 continue
             if "recuerdos" in cambios:
                 ev = {"tipo": "memoria", "socio": cambios.get("socio_actual"), "recuerdos": cambios["recuerdos"]}
@@ -231,12 +273,20 @@ def ejecutar_turno(agente, thread_id: str, mensaje: str) -> Iterator[dict]:
                     for llamada in m.tool_calls:
                         if llamada["name"] == "planificar_tareas":
                             ev = {"tipo": "plan", "pasos": llamada["args"].get("pasos", [])}
+                        elif llamada["name"].startswith("delegar_"):
+                            ev = {"tipo": "delegacion", "agente": llamada["name"].removeprefix("delegar_"),
+                                  "tarea": llamada["args"].get("tarea", "")}
                         else:
                             ev = {"tipo": "herramienta", "nombre": llamada["name"], "args": llamada["args"]}
                         eventos.append(ev)
                         yield ev
                     if not m.tool_calls and _texto(m.content).strip():
                         respuesta = _limpiar(_texto(m.content))
+                elif isinstance(m, ToolMessage) and (m.name or "").startswith("delegar_"):
+                    ev = {"tipo": "informe", "agente": m.name.removeprefix("delegar_"),
+                          "texto": _texto(m.content)}
+                    eventos.append(ev)
+                    yield ev
                 elif isinstance(m, ToolMessage) and m.name != "planificar_tareas":
                     ev = {"tipo": "resultado", "nombre": m.name, "contenido": m.content}
                     eventos.append(ev)

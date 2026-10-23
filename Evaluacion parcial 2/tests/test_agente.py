@@ -49,7 +49,7 @@ def test_flujo_sin_stock_con_plan_memoria_y_correo():
                                           cuerpo="Quedaste en espera.")]),
         AIMessage("Quedaste primera en la lista de espera. Te sugiero 'La Última Frontera' (estante A5)."),
     ])
-    agente = ag.crear_agente(llm=modelo)
+    agente = ag.crear_agente(llm=modelo, modo="unico")
     eventos = list(ag.ejecutar_turno(agente, "t1", "Soy el socio 1001, quiero El Eco del Silencio"))
     tipos = [e["tipo"] for e in eventos]
 
@@ -69,7 +69,7 @@ def test_memoria_corto_plazo_entre_turnos():
         AIMessage("Hola Carla."),
         AIMessage("Claro, Carla."),
     ])
-    agente = ag.crear_agente(llm=modelo)
+    agente = ag.crear_agente(llm=modelo, modo="unico")
     list(ag.ejecutar_turno(agente, "t2", "Soy 1003"))
     list(ag.ejecutar_turno(agente, "t2", "¿Qué libros tengo?"))
     # En el segundo turno el modelo recibe la conversación anterior (checkpointer)
@@ -94,7 +94,7 @@ def test_regresion_no_prestar_libro_solo_recomendado():
                                            numero_socio="1001", libro="Manual del Miedo")]),
         AIMessage("Te recomiendo Manual del Miedo, no he registrado un préstamo."),
     ])
-    agente = ag.crear_agente(llm=modelo)
+    agente = ag.crear_agente(llm=modelo, modo="unico")
     eventos = list(ag.ejecutar_turno(agente, "regresion-sin-autorizacion",
         "Soy 1001. Si no hay Eco, recomiéndame un libro similar que pueda pedir prestado."))
     assert not any(p["titulo"] == "Manual del Miedo" for p in db.prestamos_activos("1001"))
@@ -109,7 +109,7 @@ def test_regresion_supervisor_inscribe_espera_omitida():
         AIMessage("", tool_calls=[llamada("consultar_socio", 111, numero_socio="1001")]),
         AIMessage("Te inscribí en lista de espera."),
     ])
-    agente = ag.crear_agente(llm=modelo)
+    agente = ag.crear_agente(llm=modelo, modo="unico")
     eventos = list(ag.ejecutar_turno(agente, "regresion-espera",
         "Soy socia 1001. Si no está disponible El Eco del Silencio, agrégame a la lista de espera."))
     assert any(e["socio_numero"] == "1001" for e in db.lista_espera_de(1, estados=("esperando",)))

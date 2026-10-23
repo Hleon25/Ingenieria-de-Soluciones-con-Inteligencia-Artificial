@@ -41,6 +41,7 @@ DIAS_PRESTAMO = int(os.getenv("RAYEN_DIAS_PRESTAMO", 14))
 MAX_PRESTAMOS_ACTIVOS = int(os.getenv("RAYEN_MAX_PRESTAMOS", 3))
 MULTA_POR_DIA = int(os.getenv("RAYEN_MULTA_POR_DIA", 200))
 MAX_RENOVACIONES = int(os.getenv("RAYEN_MAX_RENOVACIONES", 1))
+MODO_AGENTE = os.getenv("RAYEN_MODO_AGENTE", "jerarquico")  # "jerarquico" (Manager + trabajadores) o "unico"
 
 
 def _proveedor(explicito: str, url: str, predeterminado: str) -> str:

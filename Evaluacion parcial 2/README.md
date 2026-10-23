@@ -107,6 +107,49 @@ flowchart LR
    reglamento**: aunque el LLM se equivoque, no puede saltarse una regla.
 6. El checkpointer guarda el estado; si la conversación crece, se resume automáticamente.
 
+### Orquestación multi-agente jerárquica
+
+Siguiendo lo visto en clases (orquestación **serial** vs **jerárquica**), el agente se organiza como
+un **Manager** que delega en tres agentes especializados. Se mantiene LangChain/LangGraph: es el mismo
+patrón de `Process.hierarchical` de CrewAI (Manager con LLM propio que delega, revisa y puede pedir re-trabajo).
+
+```mermaid
+flowchart TD
+    S([Socio]) <--> M
+    subgraph M[Manager · LLM propio · memoria y resumen]
+        direction LR
+        P[planificar_tareas] ~~~ CS[consultar_socio]
+    end
+    M -- delegar_consulta --> C[Agente de Consulta<br/>buscar_catalogo · consultar_disponibilidad<br/>evaluar_elegibilidad · calcular_fechas]
+    M -- delegar_circulacion --> R[Agente de Circulación<br/>registrar_prestamo · registrar_renovacion<br/>registrar_devolucion · agregar_lista_espera]
+    M -- delegar_comunicaciones --> K[Agente de Comunicaciones<br/>enviar_correo · guardar_memoria]
+    C -. informe .-> M
+    R -. informe .-> M
+    K -. informe .-> M
+```
+
+| Criterio (de clases) | Serial | Jerárquico (elegido) | Agente único (EP2 original) |
+|---|---|---|---|
+| ¿Quién decide el orden? | El programador | El Manager, en tiempo real | El único LLM |
+| ¿Re-trabajo? | No | Sí: el Manager revisa el informe y re-delega | Sí, pero sin separación de roles |
+| Costo en tokens | Bajo | Medio-alto (el Manager también llama al LLM) | Bajo |
+| Barreras de seguridad | Por tarea | Por trabajador: solo Circulación escribe en la BD | Todas las herramientas en un solo agente |
+
+**Por qué jerárquico:** el flujo de la biblioteca no siempre tiene el mismo orden (préstamo, renovación,
+devolución y lista de espera siguen caminos distintos) y el resultado de un paso no siempre basta (sin stock,
+socio no elegible, libro inexistente). Es el caso "orden variable / resultado no siempre suficiente" del árbol
+de decisión visto en clases. Un pipeline serial fijo no puede adaptarse a eso.
+
+**Qué cambia respecto del agente único (y qué no):**
+
+- Las **12 herramientas, el reglamento (`reglas.py`, `operaciones.py`) y la memoria** son los mismos.
+- Cada herramienta pertenece a un único agente. El Manager conserva `consultar_socio` (para identificar al
+  socio y activar la memoria de largo plazo) y `planificar_tareas`.
+- La **autorización de escrituras** sigue ligada al mensaje real del socio en el turno, no a la orden que
+  redacta el Manager (`mensaje_usuario` en el estado). Una recomendación sigue sin autorizar un préstamo.
+- El agente único se conserva como línea base: `RAYEN_MODO_AGENTE=unico` (por defecto `jerarquico`).
+- En "Cocina abierta" se ven las delegaciones del Manager, los informes y qué agente usó cada herramienta.
+
 ### Ejemplo de orquestación: libro sin ejemplares
 
 ```mermaid
@@ -157,6 +200,7 @@ flowchart TD
 
 | Componente | Elección | Por qué (alineación con el flujo) |
 |---|---|---|
+| Orquestación | **Multi-agente jerárquica** (Manager + Consulta, Circulación, Comunicaciones) | Flujo de orden variable y resultados que pueden requerir re-trabajo (criterio de clases); separa responsabilidades y limita qué agente puede escribir. |
 | Framework de agente | **LangChain 1.x** (`create_agent`, construido sobre **LangGraph**) | Estándar de la industria para agentes con herramientas; middleware para memoria y resumen; el grafo de LangGraph permite agregar nodos o herramientas sin reescribir el resto (**escalabilidad**). |
 | LLM | **OpenAI `gpt-4.1-mini`** o **Groq `openai/gpt-oss-120b`** | LLM configurable vía `.env`: OpenAI para la demostración, Groq como alternativa. Las llamadas están limitadas por timeout y reintentos. |
 | Embeddings | **OpenAI `text-embedding-3-small`** o **Mistral `mistral-embed`** | Embeddings configurables. FAISS reconstruye sus vectores si cambia el modelo para evitar dimensiones incompatibles. |
@@ -270,7 +314,7 @@ Si ya existe un `.env` antiguo de Groq/Mistral, quitar los valores viejos de
 
 | Tipo | Comando | Qué valida |
 |---|---|---|
-| Automáticas (sin keys) | `python -m pytest` | Reglamento, las 12 herramientas, memoria y la orquestación del agente con un LLM simulado (25 pruebas) |
+| Automáticas (sin keys) | `python -m pytest` | Reglamento, las 12 herramientas, memoria y la orquestación (agente único y jerárquica: delegación, re-trabajo, autorización) con un LLM simulado (47 pruebas) |
 | Escenarios con el LLM real | `python scripts/ejecutar_escenarios.py` | 9 escenarios de decisión; guarda la evidencia en `docs/evidencias/` |
 
 ## 10. Estructura
@@ -280,6 +324,7 @@ Evaluacion parcial 2/
 ├── app.py                     # Interfaz Streamlit
 ├── rayen/
 │   ├── agente.py              # Orquestación: create_agent, middleware, prompt, eventos
+│   ├── multiagente.py         # Manager + 3 trabajadores (orquestación jerárquica)
 │   ├── herramientas.py        # Las 12 herramientas
 │   ├── operaciones.py         # Operaciones del negocio con validación del reglamento
 │   ├── reglas.py              # Reglamento (funciones puras)

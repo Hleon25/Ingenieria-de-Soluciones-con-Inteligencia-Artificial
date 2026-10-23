@@ -40,6 +40,8 @@ FAMILIA = {
     "evaluar_elegibilidad": "razonamiento", "calcular_fechas": "razonamiento",
 }
 
+AGENTES = {"consulta": "Consulta", "circulacion": "Circulación", "comunicaciones": "Comunicaciones"}
+
 ESCENARIOS = {
     "Préstamo disponible (Ana)": "Hola, soy la socia 1001. Quiero llevarme La Última Frontera.",
     "Libro prestado → espera (Ana)": "Soy 1001 y quiero pedir El Eco del Silencio.",
@@ -116,9 +118,16 @@ def render_evento(e, contenedor):
         notas = "<br>".join(f"• {escape(str(r['nota']))}" for r in e["recuerdos"]) or "Sin recuerdos previos."
         contenedor.markdown(f'<div class="paso mem"><span class="etq">Memoria largo plazo · socio '
                             f'{escape(str(e["socio"]))}</span><br>{notas}</div>', unsafe_allow_html=True)
+    elif e["tipo"] == "delegacion":
+        contenedor.markdown(f'<div class="paso plan"><span class="etq">Manager delega en {escape(AGENTES.get(e["agente"], e["agente"]))}'
+                            f'</span><br>{escape(str(e["tarea"]))}</div>', unsafe_allow_html=True)
+    elif e["tipo"] == "informe":
+        contenedor.markdown(f'<div class="paso ok"><span class="etq">Informe de {escape(AGENTES.get(e["agente"], e["agente"]))}'
+                            f'</span><br>{escape(str(e["texto"]))}</div>', unsafe_allow_html=True)
     elif e["tipo"] == "herramienta":
         args = ", ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in e["args"].items())
-        contenedor.markdown(f'<div class="paso"><span class="etq">Herramienta · '
+        quien = f'{AGENTES.get(e["agente"], e["agente"])} · ' if e.get("agente") else ""
+        contenedor.markdown(f'<div class="paso"><span class="etq">{escape(quien)}Herramienta · '
                             f'{escape(FAMILIA.get(e["nombre"], ""))}</span><br><code>{escape(e["nombre"])}({escape(args)})</code></div>',
                             unsafe_allow_html=True)
     elif e["tipo"] == "resultado":

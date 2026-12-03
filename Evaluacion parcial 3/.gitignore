@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/biblioteca.db
+data/indices/
+outbox/*.eml
+data/observabilidad/
+docs/evidencias/*.json

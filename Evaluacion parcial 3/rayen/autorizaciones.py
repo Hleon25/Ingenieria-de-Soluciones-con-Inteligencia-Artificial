@@ -38,7 +38,9 @@ def autoriza_prestamo(texto: str, libro: str) -> bool:
     t = normalizar(texto)
     verbos_directos = (
         r"\b(?:quiero|quisiera|deseo|necesito)\s+(?:que\s+me\s+)?(?:llevarme|pedir|solicitar|sacar)\b",
-        r"\b(?:prestame|presta|prestarme|registrar|registra|registres|solicito|me\s+llevo|me\s+prest[ae]s)\b",
+        r"\b(?:prestame|presta|prestarme|registrar|registra|registres|solicito|me\s+llevo|me\s+prest[ae]s?)\b",
+        r"\b(?:quiero|quisiera|deseo|necesito)\s+(?:que\s+me\s+)?(?:llevar|prestad[oa]|prestar)\w*\b",
+        r"\b(?:quiero|quisiera|deseo|necesito)\s+(?:el|la|este|ese)\s+(?:libro|ejemplar|titulo)\b",
     )
     directo = any(re.search(patron, t) for patron in verbos_directos)
     if not directo:

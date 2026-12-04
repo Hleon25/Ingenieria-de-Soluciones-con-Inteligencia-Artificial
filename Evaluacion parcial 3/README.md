@@ -80,7 +80,8 @@ ningún número de este repositorio está inventado y no se incluyen resultados 
 - **Lista blanca** de dominios para el envío de correos (un solo `@` y dominio exacto).
 - **PII:** los logs guardan la *longitud* del mensaje, nunca su texto; correos, RUT, teléfonos y
   números de socio se enmascaran (`a***@dominio`, `10**`); la auditoría registra `longitud_cuerpo`.
-- **Retención declarada:** 30 días (`RAYEN_RETENCION_DIAS`); la depuración automática no está implementada.
+- **Retención:** 30 días (`RAYEN_RETENCION_DIAS`). `observabilidad.purgar_registros` elimina solicitudes, auditoría, evaluaciones, spans y líneas de `rayen.log` más antiguos; la app lo ejecuta al iniciar y también se puede correr con `python scripts/purgar_registros.py [--dias N]`. Probado con una prueba automática; no se ha verificado con registros reales de 30 días.
+- **Derecho al olvido:** botón "Olvidar los recuerdos de este socio" en la pestaña Memoria (`memoria.borrar_socio`).
 - **Límites reconocidos:** las listas de patrones se eluden con sinónimos o letras sustituidas y pueden
   dar falsos positivos; el número de socio por sí solo no autentica (con `RAYEN_AUTENTICACION=1` se exige PIN; ver arriba); los correos son simulados;
   la memoria vectorial conserva notas de preferencias (dato personal) hasta que se borre.

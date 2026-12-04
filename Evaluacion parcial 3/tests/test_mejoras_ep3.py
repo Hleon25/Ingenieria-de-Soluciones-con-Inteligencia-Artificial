@@ -177,3 +177,13 @@ def test_no_actua_si_el_llm_ya_intento_la_operacion(entorno):
     res = [e for e in ev if e["tipo"] == "resultado" and e["nombre"] == "registrar_renovacion"]
     assert res and json.loads(res[0]["contenido"])["ok"] is False  # intento determinista, rechazado por reglas
     assert "No se pudo completar" in ev[-1]["texto"]
+
+
+@pytest.mark.parametrize("msg,esperado", [
+    ("Quiero el libro algoritmos del alma", True),
+    ("Quiero que me preste el libro Algoritmos del alma", True),
+    ("¿Puedo pedir Algoritmos del Alma?", False),
+    ("Recomiéndame algo parecido a Algoritmos del Alma", False),
+])
+def test_autoriza_prestamo_frases_naturales(msg, esperado):
+    assert autorizaciones.autoriza_prestamo(msg, "Algoritmos del Alma") is esperado

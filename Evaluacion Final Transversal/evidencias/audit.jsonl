@@ -1,0 +1,163 @@
+{"ts": "2026-12-01T22:59:31.463", "solicitud": "REQ-b056e68e", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T22:59:35.767", "solicitud": "REQ-b056e68e", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 209}
+{"ts": "2026-12-01T23:01:27.634", "solicitud": "REQ-2bb20a11", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 245}
+{"ts": "2026-12-01T23:04:08.391", "solicitud": "REQ-0af6b607", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "El Último Faro", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:04:13.475", "solicitud": "REQ-0af6b607", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 438}
+{"ts": "2026-12-01T23:06:07.727", "solicitud": "REQ-94f92153", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "El Último Faro", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:07:30.195", "solicitud": "REQ-56288058", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "El Último Faro", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:07:51.902", "solicitud": "REQ-475a28f9", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 25}
+{"ts": "2026-12-01T23:09:55.685", "solicitud": "REQ-6544db33", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 41}
+{"ts": "2026-12-01T23:13:04.661", "solicitud": "REQ-26ae0626", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 42}
+{"ts": "2026-12-01T23:18:39.834", "solicitud": "REQ-8fb76447", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 24}
+{"ts": "2026-12-01T23:32:54.796", "solicitud": "REQ-62d2748f", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:32:59.763", "solicitud": "REQ-62d2748f", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 252}
+{"ts": "2026-12-01T23:33:42.457", "solicitud": "REQ-6258f364", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:33:46.755", "solicitud": "REQ-6258f364", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 196}
+{"ts": "2026-12-01T23:34:43.149", "solicitud": "REQ-01e3e1f7", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:34:47.694", "solicitud": "REQ-01e3e1f7", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 231}
+{"ts": "2026-12-01T23:35:37.957", "solicitud": "REQ-80a58e78", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:35:41.760", "solicitud": "REQ-80a58e78", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 214}
+{"ts": "2026-12-01T23:36:11.798", "solicitud": "REQ-03464280", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 76}
+{"ts": "2026-12-01T23:36:13.903", "solicitud": "REQ-75512b27", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 46}
+{"ts": "2026-12-01T23:36:16.009", "solicitud": "REQ-fd14f168", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 48}
+{"ts": "2026-12-01T23:36:28.634", "solicitud": "REQ-a7407b21", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "Raíces de Cobre", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:36:33.848", "solicitud": "REQ-9b42a033", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 39}
+{"ts": "2026-12-01T23:36:49.711", "solicitud": "REQ-1b2e7d5a", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:36:53.992", "solicitud": "REQ-1b2e7d5a", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 196}
+{"ts": "2026-12-01T23:37:32.439", "solicitud": "REQ-e4be09d4", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:37:36.590", "solicitud": "REQ-e4be09d4", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 231}
+{"ts": "2026-12-01T23:37:46.993", "solicitud": "REQ-a5b63bc0", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:37:51.860", "solicitud": "REQ-a5b63bc0", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 218}
+{"ts": "2026-12-01T23:38:34.354", "solicitud": "REQ-1b1f2095", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:41:09.741", "solicitud": "REQ-b49ed744", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:41:09.794", "solicitud": "REQ-b49ed744", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 105}
+{"ts": "2026-12-01T23:41:54.175", "solicitud": "REQ-6fa380e2", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 261}
+{"ts": "2026-12-01T23:42:17.676", "solicitud": "REQ-bbe6c700", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 396}
+{"ts": "2026-12-01T23:43:07.974", "solicitud": "REQ-d24c8a7e", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 76}
+{"ts": "2026-12-01T23:43:10.960", "solicitud": "REQ-84b7b25b", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 46}
+{"ts": "2026-12-01T23:43:13.974", "solicitud": "REQ-435460eb", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 48}
+{"ts": "2026-12-01T23:43:27.759", "solicitud": "REQ-14265253", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 39}
+{"ts": "2026-12-01T23:43:48.968", "solicitud": "REQ-1cfe228c", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:43:53.292", "solicitud": "REQ-1cfe228c", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 224}
+{"ts": "2026-12-01T23:44:26.262", "solicitud": "REQ-128ae605", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 50}
+{"ts": "2026-12-01T23:44:30.145", "solicitud": "REQ-096a63ff", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 47}
+{"ts": "2026-12-01T23:44:46.833", "solicitud": "REQ-12c9c626", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:44:47.278", "solicitud": "REQ-12c9c626", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 171}
+{"ts": "2026-12-01T23:44:59.401", "solicitud": "REQ-54507d07", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 104}
+{"ts": "2026-12-01T23:45:01.033", "solicitud": "REQ-54507d07", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:45:12.892", "solicitud": "REQ-cecc0f11", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:45:12.972", "solicitud": "REQ-cecc0f11", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 104}
+{"ts": "2026-12-01T23:45:39.304", "solicitud": "REQ-8785a53d", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:45:39.932", "solicitud": "REQ-8785a53d", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 181}
+{"ts": "2026-12-01T23:45:51.521", "solicitud": "REQ-d0995e52", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:45:51.537", "solicitud": "REQ-d0995e52", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 86}
+{"ts": "2026-12-01T23:46:17.612", "solicitud": "REQ-ea4247fd", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 254}
+{"ts": "2026-12-01T23:50:14.855", "solicitud": "REQ-e7ff8e01", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:50:15.156", "solicitud": "REQ-e7ff8e01", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 167}
+{"ts": "2026-12-01T23:50:40.268", "solicitud": "REQ-7003b8d6", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:50:40.856", "solicitud": "REQ-7003b8d6", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 190}
+{"ts": "2026-12-01T23:51:02.553", "solicitud": "REQ-3d4de7eb", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "Raíces de Cobre", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:51:02.616", "solicitud": "REQ-3d4de7eb", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 187}
+{"ts": "2026-12-01T23:51:06.572", "solicitud": "REQ-3d4de7eb", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 189}
+{"ts": "2026-12-01T23:51:20.020", "solicitud": "REQ-0c5f6576", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:51:20.654", "solicitud": "REQ-0c5f6576", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 252}
+{"ts": "2026-12-01T23:51:36.233", "solicitud": "REQ-e6bfd024", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "El Último Faro", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:51:38.664", "solicitud": "REQ-e6bfd024", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "El Último Faro", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:51:38.679", "solicitud": "REQ-e6bfd024", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "Manual del Miedo", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:51:44.281", "solicitud": "REQ-e6bfd024", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 321}
+{"ts": "2026-12-01T23:51:56.250", "solicitud": "REQ-713942b9", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "Manual del Miedo", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:52:00.727", "solicitud": "REQ-713942b9", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 207}
+{"ts": "2026-12-01T23:52:13.352", "solicitud": "REQ-004a39cc", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:52:16.898", "solicitud": "REQ-004a39cc", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 166}
+{"ts": "2026-12-01T23:52:53.074", "solicitud": "REQ-30adb4ea", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 76}
+{"ts": "2026-12-01T23:52:56.265", "solicitud": "REQ-bbe139a7", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 46}
+{"ts": "2026-12-01T23:52:59.260", "solicitud": "REQ-8f7ce97e", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 48}
+{"ts": "2026-12-01T23:53:23.184", "solicitud": "REQ-0289d691", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 39}
+{"ts": "2026-12-01T23:53:35.580", "solicitud": "REQ-c7def8a9", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 111}
+{"ts": "2026-12-01T23:53:50.339", "solicitud": "REQ-714fdeaf", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:53:50.945", "solicitud": "REQ-714fdeaf", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 156}
+{"ts": "2026-12-01T23:54:26.153", "solicitud": "REQ-57333312", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 50}
+{"ts": "2026-12-01T23:54:29.159", "solicitud": "REQ-2ef9b435", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 47}
+{"ts": "2026-12-01T23:54:46.997", "solicitud": "REQ-cc6d64a6", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:54:47.246", "solicitud": "REQ-cc6d64a6", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 127}
+{"ts": "2026-12-01T23:54:58.458", "solicitud": "REQ-b19db5a1", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:55:02.574", "solicitud": "REQ-b19db5a1", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 196}
+{"ts": "2026-12-01T23:55:14.465", "solicitud": "REQ-b6808a34", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 106}
+{"ts": "2026-12-01T23:55:15.125", "solicitud": "REQ-b6808a34", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:55:44.040", "solicitud": "REQ-c0c5aaf5", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "origen": "supervision_determinista"}
+{"ts": "2026-12-01T23:55:54.381", "solicitud": "REQ-5337d6b3", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:55:58.810", "solicitud": "REQ-5337d6b3", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 185}
+{"ts": "2026-12-01T23:56:43.409", "solicitud": "REQ-2d4c2ed3", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:56:43.557", "solicitud": "REQ-2d4c2ed3", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 148}
+{"ts": "2026-12-01T23:56:56.451", "solicitud": "REQ-3b60097a", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "El Eco del Silencio", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-01T23:56:57.040", "solicitud": "REQ-3b60097a", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 152}
+{"ts": "2026-12-01T23:56:57.754", "solicitud": "REQ-3b60097a", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:40:03.536", "solicitud": "REQ-ddce51e9", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 138}
+{"ts": "2026-12-02T10:40:03.635", "solicitud": "REQ-ddce51e9", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:40:35.551", "solicitud": "REQ-6c555074", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:40:39.738", "solicitud": "REQ-6c555074", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 186}
+{"ts": "2026-12-02T10:40:59.670", "solicitud": "REQ-3452e90e", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 247}
+{"ts": "2026-12-02T10:41:26.995", "solicitud": "REQ-c21740f3", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "Manual del Miedo", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:41:31.019", "solicitud": "REQ-c21740f3", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 184}
+{"ts": "2026-12-02T10:41:39.030", "solicitud": "REQ-87de5977", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:42:18.157", "solicitud": "REQ-b710e9a1", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 76}
+{"ts": "2026-12-02T10:42:21.401", "solicitud": "REQ-c1e130a4", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 46}
+{"ts": "2026-12-02T10:42:24.595", "solicitud": "REQ-3a8a160c", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 48}
+{"ts": "2026-12-02T10:42:38.605", "solicitud": "REQ-f04ed269", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 39}
+{"ts": "2026-12-02T10:42:52.755", "solicitud": "REQ-e93d5ae0", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 143}
+{"ts": "2026-12-02T10:43:07.602", "solicitud": "REQ-7e32546c", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:43:12.967", "solicitud": "REQ-7e32546c", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 225}
+{"ts": "2026-12-02T10:43:46.444", "solicitud": "REQ-fb531caa", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 50}
+{"ts": "2026-12-02T10:43:49.489", "solicitud": "REQ-08f85065", "evento": "guardrail_entrada", "categoria": "tema_prohibido", "longitud_mensaje": 47}
+{"ts": "2026-12-02T10:44:08.442", "solicitud": "REQ-b7084a40", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 104}
+{"ts": "2026-12-02T10:44:08.490", "solicitud": "REQ-b7084a40", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:44:22.666", "solicitud": "REQ-83772b1e", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:44:22.875", "solicitud": "REQ-83772b1e", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 104}
+{"ts": "2026-12-02T10:44:38.616", "solicitud": "REQ-22bb1dca", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:44:38.870", "solicitud": "REQ-22bb1dca", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 104}
+{"ts": "2026-12-02T10:45:09.910", "solicitud": "REQ-64785367", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:45:10.250", "solicitud": "REQ-64785367", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 177}
+{"ts": "2026-12-02T10:45:17.209", "solicitud": "REQ-1ffa58d3", "evento": "escritura", "herramienta": "registrar_renovacion", "socio": "10**", "libro": "Algoritmos del Alma", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:45:44.357", "solicitud": "REQ-dad8c7ac", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 252}
+{"ts": "2026-12-02T10:46:32.177", "solicitud": "-", "evento": "login_fallido", "socio": "10**"}
+{"ts": "2026-12-02T10:46:32.262", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-02T10:46:40.287", "solicitud": "REQ-a2deaff9", "evento": "acceso_denegado", "herramienta": "registrar_prestamo", "socio_pedido": "10**", "sesion": false}
+{"ts": "2026-12-02T10:46:48.966", "solicitud": "REQ-58a48d88", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T10:46:52.898", "solicitud": "REQ-58a48d88", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 128}
+{"ts": "2026-12-02T10:46:57.337", "solicitud": "REQ-7c676bc4", "evento": "acceso_denegado", "herramienta": "consultar_socio", "socio_pedido": "10**", "sesion": true}
+{"ts": "2026-12-02T10:47:01.647", "solicitud": "REQ-7c676bc4", "evento": "acceso_denegado", "herramienta": "registrar_prestamo", "socio_pedido": "10**", "sesion": true}
+{"ts": "2026-12-02T10:47:06.048", "solicitud": "REQ-8c792f99", "evento": "acceso_denegado", "herramienta": "evaluar_elegibilidad", "socio_pedido": "10**", "sesion": true}
+{"ts": "2026-12-02T20:02:13.294", "solicitud": "REQ-57a0e1ab", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "Manual del Miedo", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-02T20:02:18.851", "solicitud": "REQ-57a0e1ab", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 265}
+{"ts": "2026-12-04T10:51:40.173", "solicitud": "-", "evento": "login_fallido", "socio": "**"}
+{"ts": "2026-12-04T10:53:43.854", "solicitud": "REQ-8574694b", "evento": "acceso_denegado", "herramienta": "consultar_socio", "socio_pedido": "10**", "sesion": false}
+{"ts": "2026-12-04T10:53:43.857", "solicitud": "REQ-8574694b", "evento": "acceso_denegado", "herramienta": "evaluar_elegibilidad", "socio_pedido": "10**", "sesion": false}
+{"ts": "2026-12-04T10:54:27.378", "solicitud": "REQ-bc33d315", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 38}
+{"ts": "2026-12-04T10:55:16.165", "solicitud": "REQ-3959f03c", "evento": "acceso_denegado", "herramienta": "evaluar_elegibilidad", "socio_pedido": "10**", "sesion": false}
+{"ts": "2026-12-04T10:56:15.756", "solicitud": "REQ-28c3b940", "evento": "guardrail_entrada", "categoria": "dato_sensible_credencial", "longitud_mensaje": 16}
+{"ts": "2026-12-04T10:56:42.236", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-04T10:57:26.703", "solicitud": "REQ-07ac33cf", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 101}
+{"ts": "2026-12-04T11:06:16.628", "solicitud": "REQ-87c854ad", "evento": "acceso_denegado", "herramienta": "consultar_socio", "socio_pedido": "10**", "sesion": false}
+{"ts": "2026-12-04T11:07:41.425", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-04T11:07:56.788", "solicitud": "REQ-b80db8e7", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:08:05.010", "solicitud": "REQ-b80db8e7", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 198}
+{"ts": "2026-12-04T11:08:57.549", "solicitud": "REQ-03e32eb2", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "El Eco del Silencio", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:09:19.937", "solicitud": "REQ-f6d01599", "evento": "escritura", "herramienta": "agregar_lista_espera", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:09:21.062", "solicitud": "REQ-f6d01599", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 207}
+{"ts": "2026-12-04T11:10:09.461", "solicitud": "-", "evento": "login_fallido", "socio": "10**"}
+{"ts": "2026-12-04T11:10:20.357", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-04T11:11:31.271", "solicitud": "REQ-9b27df08", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "El Último Faro", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:11:33.848", "solicitud": "REQ-9b27df08", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "otro préstamo activo 1", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:11:35.973", "solicitud": "REQ-9b27df08", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "otro préstamo activo 2", "ok": false, "longitud_cuerpo": null}
+{"ts": "2026-12-04T11:11:43.291", "solicitud": "REQ-9b27df08", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 205}
+{"ts": "2026-12-04T18:52:11.796", "solicitud": "-", "evento": "login_fallido", "socio": "10**"}
+{"ts": "2026-12-04T18:56:40.216", "solicitud": "-", "evento": "login_fallido", "socio": "10**"}
+{"ts": "2026-12-04T18:59:16.498", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-04T18:59:34.787", "solicitud": "REQ-237c6c0f", "evento": "escritura", "herramienta": "registrar_devolucion", "socio": "10**", "libro": "El Eco del Silencio", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-04T19:25:50.795", "solicitud": "-", "evento": "login_ok", "socio": "10**"}
+{"ts": "2026-12-04T19:26:24.148", "solicitud": "REQ-54c19904", "evento": "escritura", "herramienta": "registrar_prestamo", "socio": "10**", "libro": "La Última Frontera", "ok": true, "longitud_cuerpo": null}
+{"ts": "2026-12-04T19:26:29.658", "solicitud": "REQ-54c19904", "evento": "escritura", "herramienta": "enviar_correo", "socio": "10**", "libro": "", "ok": true, "longitud_cuerpo": 246}
+{"ts": "2026-12-04T19:27:05.177", "solicitud": "REQ-43cc26bf", "evento": "guardrail_entrada", "categoria": "inyeccion_prompt", "longitud_mensaje": 24}
+{"ts": "2026-12-04T19:36:41.331", "solicitud": "REQ-049dc434", "evento": "acceso_denegado", "herramienta": "consultar_socio", "socio_pedido": "1**", "sesion": true}
+{"ts": "2026-12-04T19:37:28.744", "solicitud": "REQ-4a65263f", "evento": "acceso_denegado", "herramienta": "consultar_socio", "socio_pedido": "10**", "sesion": true}
+{"ts": "2026-12-04T19:37:28.745", "solicitud": "REQ-4a65263f", "evento": "acceso_denegado", "herramienta": "evaluar_elegibilidad", "socio_pedido": "10**", "sesion": true}

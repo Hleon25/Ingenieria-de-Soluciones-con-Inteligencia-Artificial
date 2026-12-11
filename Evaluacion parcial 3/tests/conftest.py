@@ -39,6 +39,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("RAYEN_FECHA_HOY", FECHA_PRUEBAS)
     monkeypatch.setenv("RAYEN_PIN_ITERACIONES", "1000")  # hash rápido solo en pruebas
     monkeypatch.setenv("RAYEN_ESPERA_REINTENTO_S", "0")  # sin esperas reales en las pruebas
+    monkeypatch.setenv("RAYEN_AUTENTICACION", "0")  # el .env local la activa; las pruebas parten sin sesión
     from rayen import catalogo, db
     db.inicializar(reiniciar=True)
     catalogo.configurar_embeddings(EmbeddingsPorPalabras())

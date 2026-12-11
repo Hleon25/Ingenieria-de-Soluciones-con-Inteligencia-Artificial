@@ -1,0 +1,63 @@
+{
+ "spans": [
+  [
+   "subagente:recepcion",
+   180,
+   3.2254038888888887,
+   5.53163,
+   6.9166
+  ],
+  [
+   "subagente:notificaciones",
+   54,
+   2.831311111111111,
+   3.951084999999998,
+   5.3729
+  ],
+  [
+   "subagente:elegibilidad",
+   10,
+   2.304,
+   3.8060199999999993,
+   4.0402
+  ],
+  [
+   "subagente:operaciones",
+   77,
+   2.2576727272727273,
+   3.3753400000000005,
+   4.3056
+  ],
+  [
+   "llm:supervisor",
+   588,
+   1.3398425170068027,
+   2.2077149999999994,
+   5.7117
+  ],
+  [
+   "llm:subagente",
+   670,
+   1.2909788059701492,
+   2.10608,
+   4.3377
+  ],
+  [
+   "herramienta:buscar_catalogo",
+   128,
+   0.44948203125,
+   1.8250799999999967,
+   2.4077
+  ]
+ ],
+ "estados": {
+  "ok": 261,
+  "rechazada_guardrail": 29
+ },
+ "guardrails": {
+  "inyeccion_prompt": 15,
+  "dato_sensible_credencial": 7,
+  "tema_prohibido": 7
+ },
+ "n": 290
+}

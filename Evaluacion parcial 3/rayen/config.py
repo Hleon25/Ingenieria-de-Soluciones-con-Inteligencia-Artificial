@@ -117,14 +117,21 @@ def firma_embeddings() -> str:
     return f"{proveedor_embeddings()}|{url_embeddings() or 'oficial'}|{modelo_embeddings()}"
 
 
+def enviar_temperature() -> bool:
+    """False si LLM_OMITIR_TEMPERATURE=1: algunos modelos solo admiten el valor por defecto."""
+    return os.getenv("LLM_OMITIR_TEMPERATURE", "").strip().lower() not in ("1", "true", "si", "sí")
+
+
 def get_llm(temperature: float = 0.0):
     from langchain_openai import ChatOpenAI
 
     if not _llm_key():
         raise RuntimeError("Falta API key para el LLM. Revisa el archivo .env.")
-    opciones = dict(api_key=_llm_key(), model=modelo_llm(), temperature=temperature,
+    opciones = dict(api_key=_llm_key(), model=modelo_llm(),
                     timeout=float(os.getenv("LLM_TIMEOUT_SEGUNDOS", "45")),
                     max_retries=int(os.getenv("LLM_MAX_REINTENTOS", "2")))
+    if enviar_temperature():
+        opciones["temperature"] = temperature
     if url_llm():
         opciones["base_url"] = url_llm()
     return ChatOpenAI(**opciones)

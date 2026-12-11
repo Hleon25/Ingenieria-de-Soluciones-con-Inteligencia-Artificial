@@ -1,0 +1,18 @@
+[
+  {
+    "trabajadores": 1,
+    "tareas": 4,
+    "total_s": 23.56,
+    "tareas_por_min": 10.2,
+    "latencia_p95_s": 6.47,
+    "errores": 0
+  },
+  {
+    "trabajadores": 2,
+    "tareas": 4,
+    "total_s": 11.49,
+    "tareas_por_min": 20.9,
+    "latencia_p95_s": 5.99,
+    "errores": 0
+  }
+]

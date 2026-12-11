@@ -61,9 +61,11 @@ def crear_llm(rol: Rol, temperature: float = 0.0) -> "ChatOpenAI":
     key = _key_rol(rol, proveedor)
     if not key:
         raise RuntimeError(f"Falta API key para el LLM del rol '{rol}'. Revisa el archivo .env.")
-    opciones = dict(api_key=key, model=_modelo_rol(rol, proveedor), temperature=temperature,
+    opciones = dict(api_key=key, model=_modelo_rol(rol, proveedor),
                     timeout=float(os.getenv("LLM_TIMEOUT_SEGUNDOS", "45")),
                     max_retries=int(os.getenv("LLM_MAX_REINTENTOS", "2")))
+    if config.enviar_temperature():
+        opciones["temperature"] = temperature
     url = _url_rol(rol, proveedor)
     if url:
         opciones["base_url"] = url
